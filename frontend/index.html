@@ -1,0 +1,269 @@
+<!-- frontend/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Drone Operations Center — Real-time telemetry monitoring and mission control dashboard">
+    <title>Drone Operations Center — Telemetry Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Alert Banner -->
+    <div id="alert-banner" class="alert-banner hidden">
+        <span id="alert-icon">⚠️</span>
+        <span id="alert-message">System nominal</span>
+        <button id="alert-dismiss" onclick="dismissAlert()">✕</button>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="14" stroke="#3B82F6" stroke-width="2"/>
+                    <path d="M16 6L16 26M6 16L26 16" stroke="#3B82F6" stroke-width="1.5" opacity="0.4"/>
+                    <circle cx="16" cy="16" r="4" fill="#3B82F6"/>
+                    <circle cx="16" cy="16" r="7" stroke="#3B82F6" stroke-width="1" stroke-dasharray="3 3"/>
+                </svg>
+                <h1>Drone Operations Center</h1>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="connection-status" id="connection-status">
+                <span class="status-dot connected"></span>
+                <span>Connected</span>
+            </div>
+            <div class="mission-timer" id="mission-timer">
+                <span class="timer-label">Mission Time</span>
+                <span class="timer-value" id="timer-value">00:00:00</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Mission Status Bar -->
+        <section class="status-bar">
+            <div class="status-badge" id="mission-status-badge">
+                <span class="status-pulse"></span>
+                <span id="mission-status-text">Idle</span>
+            </div>
+            <div class="mission-controls">
+                <button class="btn btn-start" id="btn-start" onclick="startMission()">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <polygon points="3,1 14,8 3,15"/>
+                    </svg>
+                    Start Mission
+                </button>
+                <button class="btn btn-stop" id="btn-stop" onclick="stopMission()" disabled>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <rect x="2" y="2" width="12" height="12" rx="2"/>
+                    </svg>
+                    Stop Mission
+                </button>
+                <button class="btn btn-reset" id="btn-reset" onclick="resetMission()">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 8a6 6 0 0111.5-2.5M14 8a6 6 0 01-11.5 2.5"/>
+                        <polyline points="2,3 2,7 6,7"/>
+                        <polyline points="14,13 14,9 10,9"/>
+                    </svg>
+                    Reset
+                </button>
+            </div>
+        </section>
+
+        <!-- Telemetry Grid -->
+        <section class="telemetry-grid">
+            <!-- Altitude Card -->
+            <div class="telem-card">
+                <div class="card-header">
+                    <span class="card-icon altitude-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#3B82F6" stroke-width="2">
+                            <path d="M10 18V4M10 4L5 9M10 4L15 9"/>
+                        </svg>
+                    </span>
+                    <span class="card-label">Altitude</span>
+                </div>
+                <div class="card-value">
+                    <span id="altitude-value" class="value-number">0.00</span>
+                    <span class="value-unit">m</span>
+                </div>
+                <div class="card-bar">
+                    <div class="bar-fill altitude-bar" id="altitude-bar" style="width: 0%"></div>
+                </div>
+                <div class="card-range">0 — 500m</div>
+            </div>
+
+            <!-- Speed Card -->
+            <div class="telem-card">
+                <div class="card-header">
+                    <span class="card-icon speed-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#22C55E" stroke-width="2">
+                            <path d="M3 17h14M5 13l5-9 5 9"/>
+                        </svg>
+                    </span>
+                    <span class="card-label">Speed</span>
+                </div>
+                <div class="card-value">
+                    <span id="speed-value" class="value-number">0.00</span>
+                    <span class="value-unit">km/h</span>
+                </div>
+                <div class="card-bar">
+                    <div class="bar-fill speed-bar" id="speed-bar" style="width: 0%"></div>
+                </div>
+                <div class="card-range">0 — 120 km/h</div>
+            </div>
+
+            <!-- Battery Card -->
+            <div class="telem-card" id="battery-card">
+                <div class="card-header">
+                    <span class="card-icon battery-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#F59E0B" stroke-width="2">
+                            <rect x="2" y="5" width="14" height="10" rx="2"/>
+                            <path d="M18 9v2"/>
+                            <rect x="4" y="7" width="4" height="6" rx="1" fill="#F59E0B" id="battery-icon-fill"/>
+                        </svg>
+                    </span>
+                    <span class="card-label">Battery</span>
+                </div>
+                <div class="card-value">
+                    <span id="battery-value" class="value-number">100.00</span>
+                    <span class="value-unit">%</span>
+                </div>
+                <div class="card-bar">
+                    <div class="bar-fill battery-bar" id="battery-bar" style="width: 100%"></div>
+                </div>
+                <div class="card-range" id="battery-range">Full Charge</div>
+            </div>
+
+            <!-- Heading Card -->
+            <div class="telem-card">
+                <div class="card-header">
+                    <span class="card-icon heading-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#8B5CF6" stroke-width="2">
+                            <circle cx="10" cy="10" r="8"/>
+                            <path d="M10 4L10 10L14 14"/>
+                        </svg>
+                    </span>
+                    <span class="card-label">Heading</span>
+                </div>
+                <div class="card-value">
+                    <span id="heading-value" class="value-number">0.00</span>
+                    <span class="value-unit">°</span>
+                </div>
+                <div class="compass" id="compass">
+                    <div class="compass-ring">
+                        <span class="compass-n">N</span>
+                        <span class="compass-e">E</span>
+                        <span class="compass-s">S</span>
+                        <span class="compass-w">W</span>
+                    </div>
+                    <div class="compass-needle" id="compass-needle"></div>
+                </div>
+            </div>
+
+            <!-- Signal Strength Card -->
+            <div class="telem-card">
+                <div class="card-header">
+                    <span class="card-icon signal-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#06B6D4" stroke-width="2">
+                            <path d="M3 15h2v3H3zM7 11h2v7H7zM11 7h2v11h-2zM15 3h2v15h-2z"/>
+                        </svg>
+                    </span>
+                    <span class="card-label">Signal</span>
+                </div>
+                <div class="card-value">
+                    <span id="signal-value" class="value-number">100.00</span>
+                    <span class="value-unit">%</span>
+                </div>
+                <div class="card-bar">
+                    <div class="bar-fill signal-bar" id="signal-bar" style="width: 100%"></div>
+                </div>
+                <div class="card-range">Signal Strength</div>
+            </div>
+
+            <!-- Temperature Card -->
+            <div class="telem-card">
+                <div class="card-header">
+                    <span class="card-icon temp-icon">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#EF4444" stroke-width="2">
+                            <path d="M10 2v12M7 14a3 3 0 106 0"/>
+                            <circle cx="10" cy="15" r="2" fill="#EF4444"/>
+                        </svg>
+                    </span>
+                    <span class="card-label">Temperature</span>
+                </div>
+                <div class="card-value">
+                    <span id="temp-value" class="value-number">25.00</span>
+                    <span class="value-unit">°C</span>
+                </div>
+                <div class="card-bar">
+                    <div class="bar-fill temp-bar" id="temp-bar" style="width: 50%"></div>
+                </div>
+                <div class="card-range">0 — 50°C</div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>Altitude History</h2>
+                    <span class="chart-legend altitude-legend">● Altitude (m)</span>
+                </div>
+                <canvas id="altitude-chart" width="800" height="200"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>Speed History</h2>
+                    <span class="chart-legend speed-legend">● Speed (km/h)</span>
+                </div>
+                <canvas id="speed-chart" width="800" height="200"></canvas>
+            </div>
+        </section>
+
+        <!-- Position & Environment -->
+        <section class="info-grid">
+            <div class="info-card">
+                <h3>Position</h3>
+                <div class="info-row">
+                    <span class="info-label">Latitude</span>
+                    <span class="info-value" id="lat-value">17.385000</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Longitude</span>
+                    <span class="info-value" id="lon-value">78.486700</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Wind Speed</span>
+                    <span class="info-value"><span id="wind-value">5.00</span> km/h</span>
+                </div>
+            </div>
+            <div class="info-card">
+                <h3>System Info</h3>
+                <div class="info-row">
+                    <span class="info-label">Backend</span>
+                    <span class="info-value status-ok" id="backend-status">● Online</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Update Rate</span>
+                    <span class="info-value">2s polling</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">API Version</span>
+                    <span class="info-value">v1.0.0</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Drone Simulation & Monitoring Platform — DevOps CI/CD Project</p>
+        <p class="footer-sub">FastAPI · Docker · GitHub Actions · Prometheus · Grafana</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

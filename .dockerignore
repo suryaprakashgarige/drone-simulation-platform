@@ -1,0 +1,15 @@
+__pycache__
+*.pyc
+.git
+.gitignore
+.vscode
+.idea
+.pytest_cache
+venv
+env
+.venv
+node_modules
+*.md
+.github
+grafana-data
+prometheus-data
